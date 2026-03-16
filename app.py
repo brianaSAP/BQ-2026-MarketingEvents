@@ -46,6 +46,18 @@ def parse_date(date_val) -> Optional[str]:
     return str(date_val) if date_val else None
 
 
+def extract_url(val) -> str:
+    """Extract a valid URL from a cell value"""
+    if pd.isna(val):
+        return ""
+    val_str = str(val).strip()
+    # Check if it's a valid URL
+    if val_str.startswith(('http://', 'https://')):
+        # If multiple URLs, take the first one
+        return val_str.split()[0].split(',')[0].strip()
+    return ""
+
+
 def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
     """Normalize column names by stripping whitespace and mapping to internal names"""
     # Strip whitespace from column names
@@ -62,6 +74,7 @@ def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
         "event_name": ["Event Name"],
         "idp": ["IDP"],
         "hosts": ["Hosts"],
+        "website_link": ["Website Link"],
     }
     
     rename_map = {}
@@ -127,6 +140,7 @@ def load_excel(file_path: str) -> list[dict]:
                 "event_name": str(event_name).strip(),
                 "idp": str(row.get("idp", "")).strip() if pd.notna(row.get("idp")) else "",
                 "hosts": str(row.get("hosts", "")).strip() if pd.notna(row.get("hosts")) else "",
+                "website_link": extract_url(row.get("website_link")),
                 "region_sheet": sheet_region,  # Track which sheet this came from
             }
             all_events.append(event)

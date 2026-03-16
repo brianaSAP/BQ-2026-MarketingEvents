@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marketing Events Tracker</title>
+    <title>SAP Marketing Events</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -12,150 +12,133 @@
                     colors: {
                         'sap-blue': '#0070f2',
                         'sap-dark': '#354a5f',
+                        'leanix-orange': '#f97316',
+                        'signavio-blue': '#3b82f6',
+                        'walkme-purple': '#8b5cf6',
                     }
                 }
             }
         }
     </script>
     <style>
-        .calendar-day { min-height: 100px; }
-        .event-pill { font-size: 0.7rem; }
-        .status-confirmed { background-color: #10b981; }
-        .status-tbd { background-color: #f59e0b; }
-        .status-cancelled { background-color: #ef4444; }
+        .brand-sap { background-color: #0f172a; }
+        .brand-leanix { background-color: #f97316; }
+        .brand-signavio { background-color: #3b82f6; }
+        .brand-walkme { background-color: #8b5cf6; }
+        .brand-btm { background-color: #10b981; }
+        .brand-partner { background-color: #6b7280; }
+        .brand-3rd { background-color: #6b7280; }
+        
+        .card-image {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .filter-pill {
+            transition: all 0.2s;
+        }
+        .filter-pill.active {
+            background-color: #0f172a;
+            color: white;
+        }
+        .filter-pill:not(.active):hover {
+            background-color: #e5e7eb;
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
     <!-- Header -->
-    <header class="bg-sap-dark text-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold">📅 Marketing Events Tracker</h1>
-                <p class="text-gray-300 text-sm">BQ 2026 Marketing Calendar</p>
-            </div>
-            <div>
-                <label class="bg-sap-blue hover:bg-blue-600 text-white px-4 py-2 rounded-lg cursor-pointer transition">
-                    Upload Excel
+    <header class="bg-white shadow-sm py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h1 class="text-3xl font-bold text-gray-800 flex items-center justify-center gap-2">
+                <span class="text-2xl">📅</span> SAP Marketing Events
+            </h1>
+            <p id="subtitle" class="text-gray-500 mt-2">Upcoming events</p>
+            
+            <!-- Upload button (subtle) -->
+            <div class="mt-4">
+                <label class="text-sm text-gray-500 hover:text-sap-blue cursor-pointer">
+                    <span class="underline">Upload Excel</span>
                     <input type="file" id="fileUpload" accept=".xlsx,.xls" class="hidden">
                 </label>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-6">
-        <!-- Filters -->
-        <div class="bg-white rounded-lg shadow p-4 mb-6">
-            <div class="flex flex-wrap gap-4 items-center">
-                <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium text-gray-700">Region:</label>
-                    <select id="filterRegion" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sap-blue focus:border-transparent">
-                        <option value="">All Regions</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium text-gray-700">Status:</label>
-                    <select id="filterStatus" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sap-blue focus:border-transparent">
-                        <option value="">All Statuses</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium text-gray-700">Format:</label>
-                    <select id="filterFormat" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sap-blue focus:border-transparent">
-                        <option value="">All Formats</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium text-gray-700">Quarter:</label>
-                    <select id="filterQuarter" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sap-blue focus:border-transparent">
-                        <option value="">All Quarters</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2">
-                    <label class="text-sm font-medium text-gray-700">Host:</label>
-                    <select id="filterHosts" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sap-blue focus:border-transparent">
-                        <option value="">All Hosts</option>
-                    </select>
-                </div>
-                <button onclick="clearFilters()" class="text-sm text-sap-blue hover:underline">Clear All</button>
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Brand Filters -->
+        <div class="text-center mb-4">
+            <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Filter by Brand</p>
+            <div id="brandFilters" class="flex flex-wrap justify-center gap-2">
+                <button class="filter-pill active px-4 py-1.5 rounded-full text-sm border border-gray-300 bg-white" data-brand="">All Brands</button>
             </div>
         </div>
 
-        <!-- View Toggle -->
-        <div class="flex gap-2 mb-4">
-            <button id="btnCalendar" onclick="setView('calendar')" class="px-4 py-2 rounded-lg bg-sap-blue text-white">Calendar View</button>
-            <button id="btnList" onclick="setView('list')" class="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300">List View</button>
-        </div>
-
-        <!-- Calendar Navigation -->
-        <div id="calendarNav" class="flex justify-between items-center mb-4">
-            <button onclick="prevMonth()" class="bg-white px-4 py-2 rounded-lg shadow hover:bg-gray-50">← Previous</button>
-            <h2 id="currentMonth" class="text-xl font-bold text-sap-dark"></h2>
-            <button onclick="nextMonth()" class="bg-white px-4 py-2 rounded-lg shadow hover:bg-gray-50">Next →</button>
-        </div>
-
-        <!-- Calendar View -->
-        <div id="calendarView" class="bg-white rounded-lg shadow overflow-hidden">
-            <!-- Day Headers -->
-            <div class="grid grid-cols-7 bg-sap-dark text-white text-center text-sm font-medium">
-                <div class="py-2">Sunday</div>
-                <div class="py-2">Monday</div>
-                <div class="py-2">Tuesday</div>
-                <div class="py-2">Wednesday</div>
-                <div class="py-2">Thursday</div>
-                <div class="py-2">Friday</div>
-                <div class="py-2">Saturday</div>
-            </div>
-            <!-- Calendar Grid -->
-            <div id="calendarGrid" class="grid grid-cols-7">
-                <!-- Days will be populated by JS -->
+        <!-- Region Filters -->
+        <div class="text-center mb-8">
+            <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Filter by Region</p>
+            <div id="regionFilters" class="flex flex-wrap justify-center gap-2">
+                <button class="filter-pill active px-4 py-1.5 rounded-full text-sm border border-gray-300 bg-white" data-region="">All Regions</button>
             </div>
         </div>
 
-        <!-- List View -->
-        <div id="listView" class="bg-white rounded-lg shadow overflow-hidden hidden">
-            <table class="w-full">
-                <thead class="bg-sap-dark text-white">
-                    <tr>
-                        <th class="px-4 py-3 text-left text-sm">Event Name</th>
-                        <th class="px-4 py-3 text-left text-sm">Start Date</th>
-                        <th class="px-4 py-3 text-left text-sm">End Date</th>
-                        <th class="px-4 py-3 text-left text-sm">Region</th>
-                        <th class="px-4 py-3 text-left text-sm">Status</th>
-                        <th class="px-4 py-3 text-left text-sm">Format</th>
-                        <th class="px-4 py-3 text-left text-sm">Hosts</th>
-                    </tr>
-                </thead>
-                <tbody id="eventTableBody">
-                    <!-- Events will be populated by JS -->
-                </tbody>
-            </table>
+        <!-- Status Filter (small) -->
+        <div class="flex justify-center gap-4 mb-6 text-sm">
+            <select id="filterStatus" class="border rounded-lg px-3 py-1.5 text-sm">
+                <option value="">All Statuses</option>
+            </select>
+            <select id="filterQuarter" class="border rounded-lg px-3 py-1.5 text-sm">
+                <option value="">All Quarters</option>
+            </select>
         </div>
 
         <!-- Event Count -->
-        <div class="mt-4 text-gray-600 text-sm">
-            <span id="eventCount">0</span> events found
+        <p class="text-center text-gray-500 text-sm mb-6">
+            Showing <span id="eventCount" class="font-semibold">0</span> events
+        </p>
+
+        <!-- Event Cards Grid -->
+        <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Cards populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <p class="text-gray-500 text-lg">No events found</p>
+            <p class="text-gray-400">Try adjusting your filters or upload an Excel file</p>
         </div>
     </main>
 
-    <!-- Event Modal -->
-    <div id="eventModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
-            <div class="p-6">
-                <div class="flex justify-between items-start mb-4">
-                    <h3 id="modalTitle" class="text-xl font-bold text-sap-dark"></h3>
-                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
-                </div>
-                <div id="modalContent" class="space-y-3">
-                    <!-- Content populated by JS -->
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script>
         let events = [];
-        let currentDate = new Date();
-        let currentView = 'calendar';
+        let filters = {};
+        let activeBrand = '';
+        let activeRegion = '';
+        
+        // Brand colors and images
+        const brandConfig = {
+            'SAP': { color: 'bg-slate-900', image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=200&fit=crop' },
+            'SAP hosted': { color: 'bg-slate-900', image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=200&fit=crop' },
+            'SAP LeanIX': { color: 'bg-orange-500', image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=200&fit=crop' },
+            'LeanIX': { color: 'bg-orange-500', image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=200&fit=crop' },
+            'SAP Signavio': { color: 'bg-blue-500', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=200&fit=crop' },
+            'Signavio': { color: 'bg-blue-500', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=200&fit=crop' },
+            'WalkMe': { color: 'bg-purple-500', image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=200&fit=crop' },
+            'BTM': { color: 'bg-emerald-600', image: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400&h=200&fit=crop' },
+            'Partner': { color: 'bg-gray-600', image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=400&h=200&fit=crop' },
+            '3rd party': { color: 'bg-gray-500', image: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=400&h=200&fit=crop' },
+        };
+
+        // Get brand config with fallback
+        function getBrandConfig(host) {
+            for (const [key, config] of Object.entries(brandConfig)) {
+                if (host.toLowerCase().includes(key.toLowerCase())) {
+                    return { ...config, name: key };
+                }
+            }
+            return { color: 'bg-gray-500', image: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=400&h=200&fit=crop', name: host };
+        }
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
@@ -174,12 +157,8 @@
                 formData.append('file', file);
 
                 try {
-                    const response = await fetch('/api/upload', {
-                        method: 'POST',
-                        body: formData
-                    });
+                    const response = await fetch('/api/upload', { method: 'POST', body: formData });
                     const result = await response.json();
-                    
                     if (response.ok) {
                         alert(`Success! ${result.message}`);
                         loadFilters();
@@ -197,13 +176,39 @@
         async function loadFilters() {
             try {
                 const response = await fetch('/api/filters');
-                const data = await response.json();
+                filters = await response.json();
+                
+                // Populate brand filters
+                const brandContainer = document.getElementById('brandFilters');
+                const brands = ['SAP', 'LeanIX', 'Signavio', 'WalkMe', 'BTM', 'Partner'];
+                brands.forEach(brand => {
+                    // Check if any hosts contain this brand
+                    const hasEvents = filters.hosts?.some(h => h.toLowerCase().includes(brand.toLowerCase()));
+                    if (hasEvents) {
+                        const btn = document.createElement('button');
+                        btn.className = 'filter-pill px-4 py-1.5 rounded-full text-sm border border-gray-300 bg-white';
+                        btn.dataset.brand = brand;
+                        btn.textContent = brand;
+                        btn.onclick = () => selectBrand(brand);
+                        brandContainer.appendChild(btn);
+                    }
+                });
 
-                populateSelect('filterRegion', data.regions);
-                populateSelect('filterStatus', data.statuses);
-                populateSelect('filterFormat', data.formats);
-                populateSelect('filterQuarter', data.quarters);
-                populateSelect('filterHosts', data.hosts);
+                // Populate region filters - group by sheet/major region
+                const regionContainer = document.getElementById('regionFilters');
+                const majorRegions = ['NA', 'EMEA', 'APJ', 'LAC', 'ANZ', 'Global'];
+                majorRegions.forEach(region => {
+                    const btn = document.createElement('button');
+                    btn.className = 'filter-pill px-4 py-1.5 rounded-full text-sm border border-gray-300 bg-white';
+                    btn.dataset.region = region;
+                    btn.textContent = region;
+                    btn.onclick = () => selectRegion(region);
+                    regionContainer.appendChild(btn);
+                });
+
+                // Populate dropdowns
+                populateSelect('filterStatus', filters.statuses || []);
+                populateSelect('filterQuarter', filters.quarters || []);
             } catch (err) {
                 console.error('Error loading filters:', err);
             }
@@ -211,38 +216,49 @@
 
         function populateSelect(id, options) {
             const select = document.getElementById(id);
-            const currentValue = select.value;
-            
-            // Keep first "All" option
-            while (select.options.length > 1) {
-                select.remove(1);
-            }
-            
             options.forEach(opt => {
                 const option = document.createElement('option');
                 option.value = opt;
                 option.textContent = opt;
                 select.appendChild(option);
             });
-            
-            select.value = currentValue;
         }
 
-        // Load events with filters
+        function selectBrand(brand) {
+            activeBrand = activeBrand === brand ? '' : brand;
+            updateFilterPills('brandFilters', 'brand', activeBrand);
+            loadEvents();
+        }
+
+        function selectRegion(region) {
+            activeRegion = activeRegion === region ? '' : region;
+            updateFilterPills('regionFilters', 'region', activeRegion);
+            loadEvents();
+        }
+
+        function updateFilterPills(containerId, dataAttr, activeValue) {
+            const container = document.getElementById(containerId);
+            container.querySelectorAll('.filter-pill').forEach(btn => {
+                const val = btn.dataset[dataAttr];
+                if (val === activeValue || (activeValue === '' && val === '')) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Load events
         async function loadEvents() {
             const params = new URLSearchParams();
             
-            const region = document.getElementById('filterRegion').value;
+            if (activeBrand) params.append('hosts', activeBrand);
+            if (activeRegion) params.append('region', activeRegion);
+            
             const status = document.getElementById('filterStatus').value;
-            const format = document.getElementById('filterFormat').value;
             const quarter = document.getElementById('filterQuarter').value;
-            const hosts = document.getElementById('filterHosts').value;
-
-            if (region) params.append('region', region);
             if (status) params.append('status', status);
-            if (format) params.append('format', format);
             if (quarter) params.append('quarter', quarter);
-            if (hosts) params.append('hosts', hosts);
 
             try {
                 const response = await fetch(`/api/events?${params}`);
@@ -250,221 +266,123 @@
                 events = data.events;
                 document.getElementById('eventCount').textContent = data.total;
                 
-                renderCalendar();
-                renderList();
+                renderCards();
+                updateSubtitle();
             } catch (err) {
                 console.error('Error loading events:', err);
             }
         }
 
-        // Filter change handlers
-        ['filterRegion', 'filterStatus', 'filterFormat', 'filterQuarter', 'filterHosts'].forEach(id => {
-            document.getElementById(id).addEventListener('change', loadEvents);
-        });
-
-        function clearFilters() {
-            document.getElementById('filterRegion').value = '';
-            document.getElementById('filterStatus').value = '';
-            document.getElementById('filterFormat').value = '';
-            document.getElementById('filterQuarter').value = '';
-            document.getElementById('filterHosts').value = '';
-            loadEvents();
+        function updateSubtitle() {
+            let text = 'Upcoming events';
+            if (activeRegion) text += ` in ${activeRegion}`;
+            if (activeBrand) text += ` • ${activeBrand}`;
+            document.getElementById('subtitle').textContent = text;
         }
 
-        // View switching
-        function setView(view) {
-            currentView = view;
-            const calendarView = document.getElementById('calendarView');
-            const listView = document.getElementById('listView');
-            const calendarNav = document.getElementById('calendarNav');
-            const btnCalendar = document.getElementById('btnCalendar');
-            const btnList = document.getElementById('btnList');
+        // Dropdown change handlers
+        document.getElementById('filterStatus').addEventListener('change', loadEvents);
+        document.getElementById('filterQuarter').addEventListener('change', loadEvents);
 
-            if (view === 'calendar') {
-                calendarView.classList.remove('hidden');
-                listView.classList.add('hidden');
-                calendarNav.classList.remove('hidden');
-                btnCalendar.classList.add('bg-sap-blue', 'text-white');
-                btnCalendar.classList.remove('bg-gray-200', 'text-gray-700');
-                btnList.classList.remove('bg-sap-blue', 'text-white');
-                btnList.classList.add('bg-gray-200', 'text-gray-700');
-            } else {
-                calendarView.classList.add('hidden');
-                listView.classList.remove('hidden');
-                calendarNav.classList.add('hidden');
-                btnList.classList.add('bg-sap-blue', 'text-white');
-                btnList.classList.remove('bg-gray-200', 'text-gray-700');
-                btnCalendar.classList.remove('bg-sap-blue', 'text-white');
-                btnCalendar.classList.add('bg-gray-200', 'text-gray-700');
-            }
-        }
-
-        // Calendar navigation
-        function prevMonth() {
-            currentDate.setMonth(currentDate.getMonth() - 1);
-            renderCalendar();
-        }
-
-        function nextMonth() {
-            currentDate.setMonth(currentDate.getMonth() + 1);
-            renderCalendar();
-        }
-
-        // Render calendar
-        function renderCalendar() {
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
+        // Render event cards
+        function renderCards() {
+            const grid = document.getElementById('eventsGrid');
+            const emptyState = document.getElementById('emptyState');
             
-            // Update header
-            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-                               'July', 'August', 'September', 'October', 'November', 'December'];
-            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
-
-            // Get first day and number of days
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const today = new Date();
-
-            // Build calendar grid
-            const grid = document.getElementById('calendarGrid');
-            grid.innerHTML = '';
-
-            // Previous month padding
-            for (let i = 0; i < firstDay; i++) {
-                grid.innerHTML += '<div class="calendar-day bg-gray-50 border border-gray-100 p-1"></div>';
+            if (events.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
             }
-
-            // Days of month
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const dayEvents = events.filter(e => e.start_date === dateStr);
-                const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
-
-                let html = `<div class="calendar-day border border-gray-100 p-1 ${isToday ? 'bg-blue-50' : 'bg-white'} hover:bg-gray-50">`;
-                html += `<div class="text-right text-sm font-medium ${isToday ? 'text-sap-blue' : 'text-gray-600'} mb-1">${day}</div>`;
-                
-                dayEvents.forEach(event => {
-                    const statusClass = getStatusClass(event.status);
-                    html += `<div onclick="showEventModal(${event.id})" class="event-pill ${statusClass} text-white px-1 py-0.5 rounded mb-1 truncate cursor-pointer hover:opacity-80" title="${event.event_name}">`;
-                    html += event.event_name;
-                    html += '</div>';
-                });
-                
-                html += '</div>';
-                grid.innerHTML += html;
-            }
-
-            // Remaining padding to complete grid
-            const totalCells = firstDay + daysInMonth;
-            const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
-            for (let i = 0; i < remainingCells; i++) {
-                grid.innerHTML += '<div class="calendar-day bg-gray-50 border border-gray-100 p-1"></div>';
-            }
-        }
-
-        // Render list view
-        function renderList() {
-            const tbody = document.getElementById('eventTableBody');
-            tbody.innerHTML = '';
-
-            // Sort events by start date
+            
+            emptyState.classList.add('hidden');
+            
+            // Sort by date
             const sortedEvents = [...events].sort((a, b) => {
                 if (!a.start_date) return 1;
                 if (!b.start_date) return -1;
                 return a.start_date.localeCompare(b.start_date);
             });
 
-            sortedEvents.forEach(event => {
-                const statusClass = getStatusClass(event.status);
-                const row = document.createElement('tr');
-                row.className = 'border-b hover:bg-gray-50 cursor-pointer';
-                row.onclick = () => showEventModal(event.id);
-                row.innerHTML = `
-                    <td class="px-4 py-3 font-medium text-sap-dark">${event.event_name}</td>
-                    <td class="px-4 py-3 text-sm">${formatDate(event.start_date)}</td>
-                    <td class="px-4 py-3 text-sm">${formatDate(event.finish_date)}</td>
-                    <td class="px-4 py-3 text-sm">${event.geo_location}</td>
-                    <td class="px-4 py-3"><span class="${statusClass} text-white text-xs px-2 py-1 rounded">${event.status}</span></td>
-                    <td class="px-4 py-3 text-sm">${event.format}</td>
-                    <td class="px-4 py-3 text-sm truncate max-w-[150px]" title="${event.hosts}">${event.hosts}</td>
+            grid.innerHTML = sortedEvents.map(event => {
+                const brand = getBrandConfig(event.hosts || 'SAP');
+                const hasLink = event.website_link && event.website_link.startsWith('http');
+                
+                return `
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <!-- Image -->
+                    <div class="card-image relative" style="background-image: url('${brand.image}')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="p-5">
+                        <!-- Brand Tag -->
+                        <span class="${brand.color} text-white text-xs font-semibold px-2.5 py-1 rounded uppercase tracking-wide">
+                            ${brand.name}
+                        </span>
+                        
+                        <!-- Event Name -->
+                        <h3 class="mt-3 text-lg font-bold text-gray-800 leading-tight">
+                            ${hasLink 
+                                ? `<a href="${event.website_link}" target="_blank" class="hover:text-sap-blue transition-colors">${event.event_name} ↗</a>`
+                                : event.event_name
+                            }
+                        </h3>
+                        
+                        <!-- Date -->
+                        <p class="mt-2 text-sm text-orange-600 font-medium flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            ${formatDateRange(event.start_date, event.finish_date)}
+                        </p>
+                        
+                        <!-- Location -->
+                        <p class="mt-1 text-sm text-gray-500 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            ${event.geo_location || 'TBD'}
+                        </p>
+                        
+                        <!-- Status & Format Tags -->
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <span class="text-xs px-2 py-1 rounded ${getStatusClass(event.status)}">${event.status}</span>
+                            ${event.format ? `<span class="text-xs px-2 py-1 rounded bg-gray-100 text-gray-600">${event.format}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
                 `;
-                tbody.appendChild(row);
-            });
-
-            if (sortedEvents.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">No events found. Upload an Excel file to get started.</td></tr>';
-            }
+            }).join('');
         }
 
-        // Helper functions
+        function formatDateRange(start, end) {
+            if (!start) return 'Date TBD';
+            const startDate = new Date(start + 'T00:00:00');
+            const opts = { month: 'short', day: 'numeric', year: 'numeric' };
+            const startStr = startDate.toLocaleDateString('en-US', opts);
+            
+            if (!end || start === end) return startStr;
+            
+            const endDate = new Date(end + 'T00:00:00');
+            const endStr = endDate.toLocaleDateString('en-US', opts);
+            
+            // Same month? Show compact format
+            if (startDate.getMonth() === endDate.getMonth() && startDate.getFullYear() === endDate.getFullYear()) {
+                return `${startDate.toLocaleDateString('en-US', {month: 'short'})} ${startDate.getDate()}-${endDate.getDate()}, ${startDate.getFullYear()}`;
+            }
+            
+            return `${startStr} - ${endStr}`;
+        }
+
         function getStatusClass(status) {
             const s = (status || '').toLowerCase();
-            if (s.includes('confirmed')) return 'status-confirmed';
-            if (s.includes('cancel')) return 'status-cancelled';
-            return 'status-tbd';
+            if (s.includes('confirmed')) return 'bg-green-100 text-green-700';
+            if (s.includes('cancel')) return 'bg-red-100 text-red-700';
+            return 'bg-yellow-100 text-yellow-700';
         }
-
-        function formatDate(dateStr) {
-            if (!dateStr) return '-';
-            const date = new Date(dateStr + 'T00:00:00');
-            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        }
-
-        // Event modal
-        function showEventModal(eventId) {
-            const event = events.find(e => e.id === eventId);
-            if (!event) return;
-
-            document.getElementById('modalTitle').textContent = event.event_name;
-            
-            const content = document.getElementById('modalContent');
-            content.innerHTML = `
-                <div class="flex items-center gap-2">
-                    <span class="${getStatusClass(event.status)} text-white text-sm px-3 py-1 rounded">${event.status}</span>
-                    ${event.format ? `<span class="bg-gray-200 text-gray-700 text-sm px-3 py-1 rounded">${event.format}</span>` : ''}
-                </div>
-                <div class="grid grid-cols-2 gap-4 mt-4">
-                    <div>
-                        <p class="text-sm text-gray-500">Start Date</p>
-                        <p class="font-medium">${formatDate(event.start_date)}</p>
-                    </div>
-                    <div>
-                        <p class="text-sm text-gray-500">End Date</p>
-                        <p class="font-medium">${formatDate(event.finish_date)}</p>
-                    </div>
-                    <div>
-                        <p class="text-sm text-gray-500">Region</p>
-                        <p class="font-medium">${event.geo_location || '-'}</p>
-                    </div>
-                    <div>
-                        <p class="text-sm text-gray-500">Quarter</p>
-                        <p class="font-medium">${event.quarter || '-'}</p>
-                    </div>
-                </div>
-                ${event.hosts ? `<div class="mt-4"><p class="text-sm text-gray-500">Hosts</p><p class="font-medium">${event.hosts}</p></div>` : ''}
-                ${event.idp ? `<div class="mt-4"><p class="text-sm text-gray-500">IDP</p><p class="font-medium">${event.idp}</p></div>` : ''}
-            `;
-
-            document.getElementById('eventModal').classList.remove('hidden');
-            document.getElementById('eventModal').classList.add('flex');
-        }
-
-        function closeModal() {
-            document.getElementById('eventModal').classList.add('hidden');
-            document.getElementById('eventModal').classList.remove('flex');
-        }
-
-        // Close modal on background click
-        document.getElementById('eventModal').addEventListener('click', (e) => {
-            if (e.target === document.getElementById('eventModal')) {
-                closeModal();
-            }
-        });
-
-        // Close modal on Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
-        });
     </script>
 </body>
 </html>
