@@ -116,18 +116,31 @@
         let activeBrand = '';
         let activeRegion = '';
         
-        // Brand colors and images
+        // Brand colors and images - distinctive per brand
         const brandConfig = {
-            'SAP': { color: 'bg-slate-900', image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=200&fit=crop' },
-            'SAP hosted': { color: 'bg-slate-900', image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=200&fit=crop' },
-            'SAP LeanIX': { color: 'bg-orange-500', image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=200&fit=crop' },
-            'LeanIX': { color: 'bg-orange-500', image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=200&fit=crop' },
-            'SAP Signavio': { color: 'bg-blue-500', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=200&fit=crop' },
-            'Signavio': { color: 'bg-blue-500', image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=200&fit=crop' },
-            'WalkMe': { color: 'bg-purple-500', image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=200&fit=crop' },
-            'BTM': { color: 'bg-emerald-600', image: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400&h=200&fit=crop' },
-            'Partner': { color: 'bg-gray-600', image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=400&h=200&fit=crop' },
-            '3rd party': { color: 'bg-gray-500', image: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=400&h=200&fit=crop' },
+            // SAP - Dark audience/keynote style (black silhouette crowd)
+            'SAP': { color: 'bg-slate-900', image: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=400&h=200&fit=crop' },
+            'SAP hosted': { color: 'bg-slate-900', image: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=400&h=200&fit=crop' },
+            
+            // LeanIX - Blue/tech presentation with screens (EA/architecture vibe)
+            'SAP LeanIX': { color: 'bg-orange-500', image: 'https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=400&h=200&fit=crop' },
+            'LeanIX': { color: 'bg-orange-500', image: 'https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=400&h=200&fit=crop' },
+            
+            // Signavio - Process/workflow diagram style (clean blue)
+            'SAP Signavio': { color: 'bg-blue-500', image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=200&fit=crop' },
+            'Signavio': { color: 'bg-blue-500', image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=200&fit=crop' },
+            
+            // WalkMe - Purple/digital adoption with laptop/screen
+            'WalkMe': { color: 'bg-purple-500', image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=200&fit=crop' },
+            
+            // BTM - Green/transformation, modern office
+            'BTM': { color: 'bg-emerald-600', image: 'https://images.unsplash.com/photo-1553028826-f4804a6dba3b?w=400&h=200&fit=crop' },
+            
+            // Partner - Handshake/collaboration
+            'Partner': { color: 'bg-gray-600', image: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=400&h=200&fit=crop' },
+            
+            // 3rd party - Conference/expo hall style
+            '3rd party': { color: 'bg-gray-500', image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=200&fit=crop' },
         };
 
         // Get brand config with fallback
