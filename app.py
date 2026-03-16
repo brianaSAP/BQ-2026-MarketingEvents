@@ -213,6 +213,7 @@ async def get_events(
     status: Optional[str] = Query(None, description="Filter by status"),
     format: Optional[str] = Query(None, description="Filter by format"),
     quarter: Optional[str] = Query(None, description="Filter by quarter"),
+    hosts: Optional[str] = Query(None, description="Filter by host"),
     start_date: Optional[str] = Query(None, description="Filter events starting from this date"),
     end_date: Optional[str] = Query(None, description="Filter events ending before this date"),
 ):
@@ -231,6 +232,9 @@ async def get_events(
     if quarter:
         filtered = [e for e in filtered if quarter.lower() in e["quarter"].lower()]
     
+    if hosts:
+        filtered = [e for e in filtered if hosts.lower() in e["hosts"].lower()]
+    
     if start_date:
         filtered = [e for e in filtered if e["start_date"] and e["start_date"] >= start_date]
     
@@ -247,12 +251,14 @@ async def get_filter_options():
     statuses = sorted(set(e["status"] for e in events_data if e["status"]))
     formats = sorted(set(e["format"] for e in events_data if e["format"]))
     quarters = sorted(set(e["quarter"] for e in events_data if e["quarter"]))
+    hosts = sorted(set(e["hosts"] for e in events_data if e["hosts"]))
     
     return {
         "regions": regions,
         "statuses": statuses,
         "formats": formats,
         "quarters": quarters,
+        "hosts": hosts,
     }
 
 

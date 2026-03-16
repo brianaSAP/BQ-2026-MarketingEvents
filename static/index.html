@@ -70,6 +70,12 @@
                         <option value="">All Quarters</option>
                     </select>
                 </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-medium text-gray-700">Host:</label>
+                    <select id="filterHosts" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sap-blue focus:border-transparent">
+                        <option value="">All Hosts</option>
+                    </select>
+                </div>
                 <button onclick="clearFilters()" class="text-sm text-sap-blue hover:underline">Clear All</button>
             </div>
         </div>
@@ -197,6 +203,7 @@
                 populateSelect('filterStatus', data.statuses);
                 populateSelect('filterFormat', data.formats);
                 populateSelect('filterQuarter', data.quarters);
+                populateSelect('filterHosts', data.hosts);
             } catch (err) {
                 console.error('Error loading filters:', err);
             }
@@ -229,11 +236,13 @@
             const status = document.getElementById('filterStatus').value;
             const format = document.getElementById('filterFormat').value;
             const quarter = document.getElementById('filterQuarter').value;
+            const hosts = document.getElementById('filterHosts').value;
 
             if (region) params.append('region', region);
             if (status) params.append('status', status);
             if (format) params.append('format', format);
             if (quarter) params.append('quarter', quarter);
+            if (hosts) params.append('hosts', hosts);
 
             try {
                 const response = await fetch(`/api/events?${params}`);
@@ -249,7 +258,7 @@
         }
 
         // Filter change handlers
-        ['filterRegion', 'filterStatus', 'filterFormat', 'filterQuarter'].forEach(id => {
+        ['filterRegion', 'filterStatus', 'filterFormat', 'filterQuarter', 'filterHosts'].forEach(id => {
             document.getElementById(id).addEventListener('change', loadEvents);
         });
 
@@ -258,6 +267,7 @@
             document.getElementById('filterStatus').value = '';
             document.getElementById('filterFormat').value = '';
             document.getElementById('filterQuarter').value = '';
+            document.getElementById('filterHosts').value = '';
             loadEvents();
         }
 
