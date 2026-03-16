@@ -18,9 +18,9 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Data files (uploaded by users)
-data/*.xlsx
-data/*.xls
+# Data files - keep events.xlsx for deployment
+# data/*.xlsx  # Commented out to allow events.xlsx in repo
+# data/*.xls
 
 # Environment variables
 .env
