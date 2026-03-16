@@ -27,22 +27,8 @@ app.add_middleware(
 # Global storage for events data
 events_data = []
 
-# Column mapping from Excel to internal names
-COLUMN_MAP = {
-    "Status (Confirmed, TBD, Cancelled)": "status",
-    "Status": "status",
-    "Quarter": "quarter",
-    "Start Date": "start_date",
-    "Finish Date": "finish_date",
-    "Geo Location": "geo_location",
-    "Format (In-Person, Virtual, Hybrid)": "format",
-    "Format": "format",
-    "Event Name (with Industry)": "event_name",
-    "Event Name": "event_name",
-    "IDP": "idp",
-    "Hosts (SAP hosted, 3rd party, SAP LeanIX, SAP Signavio, BTM, Part)": "hosts",
-    "Hosts": "hosts",
-}
+# Sheets to skip (templates, non-event data)
+SKIP_SHEETS = {"2026 Template", "2026 STET", "World Cup Schedule"}
 
 
 def parse_date(date_val) -> Optional[str]:
@@ -60,20 +46,110 @@ def parse_date(date_val) -> Optional[str]:
     return str(date_val) if date_val else None
 
 
+def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalize column names by stripping whitespace and mapping to internal names"""
+    # Strip whitespace from column names
+    df.columns = [col.strip() if isinstance(col, str) else col for col in df.columns]
+    
+    # Map columns by partial match
+    col_patterns = {
+        "status": ["Status"],
+        "quarter": ["Quarter"],
+        "start_date": ["Start Date"],
+        "finish_date": ["Finish Date"],
+        "geo_location": ["Geo Location"],
+        "format": ["Format"],
+        "event_name": ["Event Name"],
+        "idp": ["IDP"],
+        "hosts": ["Hosts"],
+    }
+    
+    rename_map = {}
+    for internal_name, patterns in col_patterns.items():
+        for col in df.columns:
+            col_str = str(col)
+            for pattern in patterns:
+                if pattern.lower() in col_str.lower():
+                    rename_map[col] = internal_name
+                    break
+    
+    return df.rename(columns=rename_map)
+
+
 def load_excel(file_path: str) -> list[dict]:
-    """Load events from Excel file"""
+    """Load events from all sheets in Excel file"""
+    try:
+        xlsx = pd.ExcelFile(file_path, engine="openpyxl")
+    except Exception:
+        xlsx = pd.ExcelFile(file_path)
+    
+    all_events = []
+    
+    for sheet_name in xlsx.sheet_names:
+        # Skip template and non-event sheets
+        if sheet_name in SKIP_SHEETS:
+            continue
+        
+        try:
+            # Read with nrows limit to avoid loading millions of empty rows
+            df = pd.read_excel(xlsx, sheet_name=sheet_name, nrows=500)
+        except Exception as e:
+            print(f"Error reading sheet {sheet_name}: {e}")
+            continue
+        
+        # Normalize column names
+        df = normalize_columns(df)
+        
+        # Use sheet name as region if geo_location column is empty/missing
+        sheet_region = sheet_name
+        
+        for _, row in df.iterrows():
+            # Skip rows without event names
+            event_name = row.get("event_name")
+            if pd.isna(event_name) or str(event_name).strip() == "":
+                continue
+            
+            # Get geo location from column or use sheet name
+            geo = row.get("geo_location")
+            if pd.isna(geo) or str(geo).strip() == "":
+                geo = sheet_region
+            else:
+                geo = str(geo).strip()
+            
+            event = {
+                "id": len(all_events) + 1,
+                "status": str(row.get("status", "TBD")).strip() if pd.notna(row.get("status")) else "TBD",
+                "quarter": str(row.get("quarter", "")).strip() if pd.notna(row.get("quarter")) else "",
+                "start_date": parse_date(row.get("start_date")),
+                "finish_date": parse_date(row.get("finish_date")),
+                "geo_location": geo,
+                "format": str(row.get("format", "")).strip() if pd.notna(row.get("format")) else "",
+                "event_name": str(event_name).strip(),
+                "idp": str(row.get("idp", "")).strip() if pd.notna(row.get("idp")) else "",
+                "hosts": str(row.get("hosts", "")).strip() if pd.notna(row.get("hosts")) else "",
+                "region_sheet": sheet_region,  # Track which sheet this came from
+            }
+            all_events.append(event)
+    
+    print(f"Loaded {len(all_events)} events from {len(xlsx.sheet_names)} sheets")
+    return all_events
+
+
+def load_excel_single_sheet(file_path: str) -> list[dict]:
+    """Fallback: Load events from single-sheet Excel file"""
     try:
         df = pd.read_excel(file_path, engine="openpyxl")
     except Exception:
         df = pd.read_excel(file_path)
     
-    # Rename columns based on mapping
-    for old_col, new_col in COLUMN_MAP.items():
-        if old_col in df.columns:
-            df = df.rename(columns={old_col: new_col})
+    df = normalize_columns(df)
     
     events = []
     for _, row in df.iterrows():
+        event_name = row.get("event_name")
+        if pd.isna(event_name) or str(event_name).strip() == "":
+            continue
+            
         event = {
             "id": len(events) + 1,
             "status": str(row.get("status", "TBD")).strip() if pd.notna(row.get("status")) else "TBD",
